@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Kaal Discovery{% endblock %}</title>
+  <meta name="description" content="{% block description %}Paste a DJ set and get a timestamped tracklist with links to buy each track.{% endblock %}">
+  <link rel="icon" href="{{ url_for('static', filename='eclipse.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='anton.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site"><a href="{{ url_for('index') }}" aria-label="Kaal Discovery"><img src="{{ url_for('static', filename='eclipse.svg') }}" alt="" width="36" height="36">Kaal <span>Discovery</span></a></header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

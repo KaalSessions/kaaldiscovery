@@ -1,0 +1,17 @@
+{# The timeline strip. Neighbouring tracks alternate between red and bone. #}
+{% macro strip(tracklist, duration, link) %}
+{% for part in tracklist.segments %}
+{% set row = part.row %}
+{% set width = "width:%.3f%%"|format(100 * (part.end - part.start) / duration) %}
+{% if row and row.kind == "track" %}
+{% set class = "part tone-%d%s"|format(row.number % 2, " possible" if row.possible else "") %}
+{% if link %}
+<a class="{{ class }}" id="part-{{ part.start }}" href="#track-{{ row.number }}" style="{{ width }}" title="{{ part.start|clock }} {{ row.track.artist }}: {{ row.track.title }}" aria-label="{{ part.start|clock }}, {{ row.track.title }} by {{ row.track.artist }}{{ ', possible match' if row.possible }}"><span>{{ row.number }}</span></a>
+{% else %}
+<i class="{{ class }}" style="{{ width }}"></i>
+{% endif %}
+{% else %}
+<i class="part unknown" style="{{ width }}"{% if link %} title="{{ part.start|clock }} Not identified"{% endif %}></i>
+{% endif %}
+{% endfor %}
+{% endmacro %}

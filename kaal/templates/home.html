@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_strip.html" import strip %}
+{% block main %}
+<section class="intro hero">
+  <h1>Lost track?</h1>
+  <p class="lead">Paste a DJ set. Get the tracks in it, when each one played, and where to buy it.</p>
+  <form class="paste" action="{{ url_for('submit') }}" method="post" data-busy="Checking link…">
+    <label for="url">Link to a DJ set</label>
+    <div class="field">
+      <input id="url" name="url" type="url" inputmode="url" required maxlength="2000" autocomplete="off" spellcheck="false" placeholder="https://soundcloud.com/…" value="{{ value }}" aria-describedby="{{ 'url-error ' if error }}url-help"{% if error %} aria-invalid="true" autofocus{% endif %}>
+      <button>Get the tracklist</button>
+    </div>
+    {% if error %}<p class="error" id="url-error" role="alert">{{ error }}</p>{% endif %}
+    <p class="help" id="url-help">SoundCloud, Mixcloud or YouTube. One recorded set at a time, up to {{ max_length }} long.</p>
+  </form>
+  {% if not recognizer.ready %}
+  <div class="notice">
+    <h2>Track recognition is not set up yet</h2>
+    <p>The site owner needs to set <code>AUDD_API_TOKEN</code> and restart the app. You can add links now. They will wait and start by themselves after that.</p>
+  </div>
+  {% endif %}
+</section>
+<section aria-labelledby="feed-title">
+  <h2 id="feed-title">Latest sets</h2>
+  {% if sets %}
+  <ul class="feed">
+    {% for row, tracklist in sets %}
+    <li>
+      <a class="card" href="{{ url_for('show', slug=row.slug) }}">
+        <span class="thumb">{% if row.thumbnail %}<img src="{{ row.thumbnail }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}</span>
+        <span class="card-text">
+          <strong dir="auto">{{ row.title }}</strong>
+          <span class="muted">{% if row.uploader %}<bdi>{{ row.uploader }}</bdi>, {% endif %}{{ row.duration|clock }}</span>
+        </span>
+        <span class="card-state">
+          {% if row.status in active_states %}In progress
+          {% elif row.status == "waiting" %}Waiting for setup
+          {% elif row.status == "failed" %}Stopped early
+          {% else %}{{ tracklist.track_count }} track{{ "" if tracklist.track_count == 1 else "s" }}
+          {% endif %}
+        </span>
+        <span class="strip small" aria-hidden="true">{{ strip(tracklist, row.duration, false) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">
+    <span class="strip small" aria-hidden="true"><i class="part unknown" style="width:100%"></i></span>
+    <p>No sets yet. Paste a link above and the first tracklist will appear here.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% from "_strip.html" import strip %}
+<div class="state"{% if active %} data-active{% endif %}>
+  {% if set.status == "queued" %}
+  <p><strong>In the queue.</strong> {% if ahead %}{{ ahead }} set{{ "" if ahead == 1 else "s" }} ahead of this one.{% else %}Starting shortly.{% endif %}</p>
+  {% elif set.status == "fetching" %}
+  <p><strong>Fetching the audio.</strong> Long sets take a few minutes. You can close this page and come back.</p>
+  {% elif set.status == "listening" %}
+  <p id="progress-label"><strong>{{ "Checking between tracks" if refining else "Listening through the set" }}.</strong> {{ finished }} of {{ planned }} clips.</p>
+  <progress max="{{ planned or 1 }}" value="{{ finished }}" aria-labelledby="progress-label"></progress>
+  {% elif set.status == "waiting" %}
+  <div class="notice">
+    <h2>Waiting for track recognition</h2>
+    <p>This set is saved. It will start by itself once the site owner sets <code>AUDD_API_TOKEN</code> and restarts the app.</p>
+  </div>
+  {% elif set.status == "failed" %}
+  <div class="notice failed">
+    <h2>This set stopped before the end</h2>
+    <p>{{ set.error }}</p>
+    <form action="{{ url_for('retry', slug=set.slug) }}" method="post" data-busy="Queueing…">
+      <button id="retry">Try again</button>
+      <span class="muted">{% if finished %}Picks up where it stopped.{% endif %}</span>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if tracklist.segments %}
+<section class="timeline" aria-label="Timeline">
+  <div class="strip">{{ strip(tracklist, set.duration, true) }}</div>
+  <div class="ticks" aria-hidden="true">
+    {% for tick in ticks %}<span style="left:{{ '%.3f'|format(100 * tick / set.duration) }}%">{{ tick|clock }}</span>{% endfor %}
+    <span class="total">{{ set.duration|clock }}</span>
+  </div>
+</section>
+{% endif %}
+
+{% if tracklist.track_count or set.status == "done" %}
+<section aria-labelledby="tracks-title">
+  <h2 id="tracks-title">{{ tracklist.track_count }} track{{ "" if tracklist.track_count == 1 else "s" }}{{ " so far" if active }}</h2>
+  {% if not tracklist.track_count %}
+  <p>Nothing in this set matched a released track. Unreleased music, bootlegs and heavily pitched mixes often do not.</p>
+  {% endif %}
+  <ol class="tracks">
+    {% for row in tracklist.rows %}
+    {% set moment = moment_url(set.platform, set.url, row.start) %}
+    <li class="{{ row.kind }}"{% if row.number %} id="track-{{ row.number }}" tabindex="-1"{% endif %}>
+      {% if moment %}
+      <a class="time" id="time-{{ row.start }}-{{ row.number or 'x' }}" href="{{ moment }}" target="_blank" rel="noopener noreferrer" aria-label="Play the set from {{ row.start|clock }}">{{ row.start|clock }}</a>
+      {% else %}
+      <span class="time">{{ row.start|clock }}</span>
+      {% endif %}
+      {% if row.kind == "track" %}
+      <span class="sticker tone-{{ row.number % 2 }}{{ ' possible' if row.possible }}" aria-hidden="true">{{ row.number }}</span>
+      <div class="name">
+        <strong dir="auto">{{ row.track.title }}</strong>
+        <span dir="auto">{{ row.track.artist }}</span>
+        {% if row.track.label %}<small class="muted" dir="auto">{{ row.track.label }}</small>{% endif %}
+        {% if row.possible %}<small class="tag" title="Heard in only one clip">Possible match</small>{% endif %}
+      </div>
+      <ul class="buy">
+        {% for store, link in store_links(row.track.artist, row.track.title) %}
+        <li><a id="buy-{{ row.start }}-{{ row.number }}-{{ store }}" href="{{ link }}" target="_blank" rel="noopener noreferrer" aria-label="Search {{ store }} for {{ row.track.title }} by {{ row.track.artist }}">{{ store }}</a></li>
+        {% endfor %}
+        {% if row.track.song_link %}
+        <li><a id="song-{{ row.start }}-{{ row.number }}" href="{{ row.track.song_link }}" target="_blank" rel="noopener noreferrer" aria-label="Song page for {{ row.track.title }} by {{ row.track.artist }}">Song page</a></li>
+        {% endif %}
+      </ul>
+      {% else %}
+      <span class="sticker unknown" aria-hidden="true"></span>
+      <div class="name"><strong>Unidentified</strong><span>until {{ row.end|clock }}</span></div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="help">Times show where a track was first heard, so it may come in up to a minute earlier. Store links open a search.</p>
+</section>
+{% endif %}

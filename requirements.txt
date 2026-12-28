@@ -1,0 +1,6 @@
+Flask>=3.1,<4
+waitress>=3.0,<4
+requests>=2.32,<3
+# Kept unpinned on purpose: the sites change often and old releases stop working.
+# deno is the JavaScript runtime yt-dlp needs for YouTube; Mixcloud wants curl-cffi.
+yt-dlp[default,deno,curl-cffi]>=2026.12.12

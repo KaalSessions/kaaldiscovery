@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ set.title }} | Kaal Discovery{% endblock %}
+{% block description %}Tracklist for {{ set.title }}{% if set.uploader %} by {{ set.uploader }}{% endif %}, with links to buy each track.{% endblock %}
+{% block head %}
+{% if active %}<noscript><meta http-equiv="refresh" content="15"></noscript>{% endif %}
+{% endblock %}
+{% block main %}
+<section class="set-head">
+  {% if set.thumbnail %}<span class="thumb"><img src="{{ set.thumbnail }}" alt="" referrerpolicy="no-referrer"></span>{% endif %}
+  <div>
+    <h1 dir="auto">{{ set.title }}</h1>
+    <p class="muted">{% if set.uploader %}<bdi>{{ set.uploader }}</bdi>, {% endif %}{{ set.duration|clock }}</p>
+    <p><a href="{{ set.url }}" target="_blank" rel="noopener noreferrer">Listen on {{ {"youtube": "YouTube", "soundcloud": "SoundCloud", "mixcloud": "Mixcloud"}[set.platform] }}</a></p>
+  </div>
+</section>
+<p class="offline" id="offline" role="status" hidden>Connection lost. Still trying to update this page.</p>
+<div id="live" data-url="{{ url_for('live', slug=set.slug) }}">{% include "_live.html" %}</div>
+{% endblock %}
