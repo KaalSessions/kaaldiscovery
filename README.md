@@ -32,7 +32,7 @@ python -m kaal
 
 Then open http://127.0.0.1:8000. Set `KAAL_HOST=0.0.0.0` to accept connections from other machines.
 
-`yt-dlp` comes with the requirements. Update it when a site stops working: `pip install -U "yt-dlp[default,deno]"`.
+`yt-dlp` comes with the requirements. Update it when a site stops working: `pip install -U "yt-dlp[default,deno,curl-cffi]"`.
 
 ### Demo without a token
 
@@ -70,7 +70,7 @@ AudD counts one request per clip. The app takes one 12-second clip per minute, t
 | 2 hours | 120 to 239 |
 | 4 hours | 240 to 479 |
 
-AudD plans start at $5 a month with 1,000 requests, and the first 300 requests are free within 14 days of signup. Check [AudD's site](https://audd.io/) for current prices. The free requests cover at least one 2-hour set, and 1,000 requests cover about 4 to 8.
+AudD plans start at $5 a month with 1,000 requests, and the first 300 requests are free within 14 days of signup. Check [AudD's site](https://audd.io/) for current prices. The free requests cover at least one 2-hour set, and 1,000 requests cover about 4 to 8. AudD's docs say requests beyond a plan's allowance are normally billed on top, not blocked, so watch your usage.
 
 Every result is saved as it arrives. A set that stops, or a restart of the app, continues without paying again for finished clips. The one exception is a clip that was being recognized at that moment.
 
